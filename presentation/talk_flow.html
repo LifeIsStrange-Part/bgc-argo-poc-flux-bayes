@@ -1,0 +1,194 @@
+<title>POC Flux Bayesian Workflow</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600&display=swap">
+<style>
+/* Layout: one vertical flow; a stage label on the left of each step, arrows between steps, one decision fork. */
+:root {
+  --bg: #f3f6f8;
+  --surface: #ffffff;
+  --ink: #12222e;
+  --muted: #566a78;
+  --line: #c9d5dd;
+  --accent: #0d6e8a;      /* deep-ocean teal */
+  --accent-soft: #dcecf1;
+  --warn: #a4561a;
+  --warn-soft: #f6e7da;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c171f; --surface: #13232e; --ink: #e3edf2; --muted: #93a8b6; --line: #2a3f4d;
+    --accent: #5cc0dc; --accent-soft: #163a48; --warn: #e3a06a; --warn-soft: #3a2817; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0c171f; --surface: #13232e; --ink: #e3edf2; --muted: #93a8b6; --line: #2a3f4d;
+  --accent: #5cc0dc; --accent-soft: #163a48; --warn: #e3a06a; --warn-soft: #3a2817; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 40px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.15; margin: 0 0 8px; text-wrap: balance; }
+.lead { color: var(--muted); max-width: 62ch; margin: 0 0 28px; }
+.pipeline { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 32px; font-family: var(--font-mono); font-size: 12px; }
+.pipeline span.stage { border: 1px solid var(--line); background: var(--surface); padding: 4px 10px; border-radius: 4px; }
+.pipeline span.arrow { color: var(--muted); }
+
+.flow { display: grid; gap: 0; }
+.row { display: grid; grid-template-columns: 92px 1fr; gap: 16px; }
+.stage-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); padding-top: 16px; text-align: right; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; min-width: 0; }
+.card h2 { font-size: 1rem; font-weight: 600; margin: 0 0 6px; display: flex; gap: 10px; align-items: baseline; }
+.card h2 .n { font-family: var(--font-mono); font-size: 12px; color: var(--accent); }
+.card ul { margin: 0; padding-left: 18px; }
+.card li + li { margin-top: 3px; }
+.card .out { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: 14px; }
+.card .out b { color: var(--accent); font-weight: 600; }
+.mono { font-family: var(--font-mono); font-size: 13px; }
+.connector { display: grid; grid-template-columns: 92px 1fr; gap: 16px; height: 30px; }
+.connector div:last-child { position: relative; }
+.connector div:last-child::before { content: ""; position: absolute; left: 28px; top: 0; bottom: 6px; border-left: 2px solid var(--line); }
+.connector div:last-child::after { content: ""; position: absolute; left: 23px; bottom: 0; border: 6px solid transparent; border-top: 7px solid var(--line); border-bottom: 0; }
+
+.decision { border: 2px solid var(--warn); background: var(--warn-soft); border-radius: 6px; padding: 12px 16px; }
+.decision h2 { color: var(--warn); font-size: 1rem; margin: 0 0 8px; }
+.fork { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.fork > div { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; min-width: 0; font-size: 14px; }
+.fork .tag { font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 4px; }
+.final { border: 2px solid var(--accent); background: var(--accent-soft); }
+footer { margin-top: 32px; color: var(--muted); font-size: 13px; max-width: 62ch; }
+
+@media (max-width: 560px) {
+  .row, .connector { grid-template-columns: 1fr; gap: 4px; }
+  .connector div:first-child { display: none; }
+  .stage-label { text-align: left; padding-top: 0; }
+  .fork { grid-template-columns: 1fr; }
+}
+</style>
+
+<div class="wrap">
+  <h1>Can SST and Chl-a predict the sinking carbon flux?</h1>
+  <p class="lead">A Bayesian model of particulate organic carbon (POC) flux from BGC-Argo floats, organized along the course workflow. Each box is one step of the talk; the orange box is where the exploration changed direction.</p>
+
+  <div class="pipeline" aria-label="Course workflow">
+    <span class="stage">Build</span><span class="arrow">→</span>
+    <span class="stage">Simulate</span><span class="arrow">→</span>
+    <span class="stage">Fit</span><span class="arrow">→</span>
+    <span class="stage">Check</span><span class="arrow">→</span>
+    <span class="stage">Compare</span>
+  </div>
+
+  <div class="flow">
+    <div class="row">
+      <div class="stage-label">Build</div>
+      <div class="card">
+        <h2><span class="n">1</span>Why a heavy tail?</h2>
+        <ul>
+          <li>Sinking flux is episodic: a few large events carry most of the export.</li>
+          <li>Many sub-processes (production, aggregation, grazing, remineralization) each scale the flux by a factor.</li>
+          <li>Log of a product = sum of logs → central limit theorem → ln F ≈ normal, F log-normal.</li>
+          <li>If single events are larger still, ln F itself has heavier tails than normal → Student-t.</li>
+        </ul>
+        <div class="out">Expectation: <b>heavy-tailed flux; two candidate likelihoods</b></div>
+      </div>
+    </div>
+    <div class="connector"><div></div><div></div></div>
+
+    <div class="row">
+      <div class="stage-label">Build</div>
+      <div class="card">
+        <h2><span class="n">2</span>Look at the data</h2>
+        <ul>
+          <li>About 75,000 BGC-Argo profiles, global, 2012–2026.</li>
+          <li>Optical backscatter → small + large particles → POC → flux <span class="mono">F = 5·sPOC + 74·lPOC</span> (sinking speeds, m/d).</li>
+          <li>Histograms of F and ln F: all depths together, and each depth separately.</li>
+        </ul>
+        <div class="out">Seen: <b>long upper tail, pooled and at every depth</b></div>
+      </div>
+    </div>
+    <div class="connector"><div></div><div></div></div>
+
+    <div class="row">
+      <div class="stage-label">Build</div>
+      <div class="card">
+        <h2><span class="n">3</span>Choose predictors and a likelihood</h2>
+        <ul>
+          <li>Chl-a: proxy for surface production, the source of sinking particles.</li>
+          <li>SST: proxy for temperature, which controls production and decay.</li>
+          <li>Likelihoods: <span class="mono">ln F ~ Normal(μ, σ)</span> or the heavier-tailed <span class="mono">ln F ~ Student-t(ν, μ, σ)</span>.</li>
+          <li>Both μ and ln σ depend on the predictors.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="connector"><div></div><div></div></div>
+
+    <div class="row">
+      <div class="stage-label">Simulate</div>
+      <div class="card">
+        <h2><span class="n">4</span>Simulate before fitting</h2>
+        <ul>
+          <li>Draw parameters from narrow priors, simulate ln F, compare with the data (prior predictive).</li>
+          <li>Both likelihoods can produce data in the observed range.</li>
+          <li>With this much data, the posterior hardly depends on the prior (checked separately).</li>
+        </ul>
+        <div class="out">Go ahead: <b>fit the models</b></div>
+      </div>
+    </div>
+    <div class="connector"><div></div><div></div></div>
+
+    <div class="row">
+      <div class="stage-label">Fit</div>
+      <div class="card">
+        <h2><span class="n">5</span>Fit with NUTS (Stan)</h2>
+        <ul>
+          <li>Model A: one depth layer, SST + Chl-a only, log-normal.</li>
+          <li>Model B: all depths in 100 dbar bins, depth as a predictor, log-normal.</li>
+          <li>Model C: as B, with Student-t.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="connector"><div></div><div></div></div>
+
+    <div class="row">
+      <div class="stage-label">Check</div>
+      <div class="card">
+        <h2><span class="n">6</span>Did the sampler work?</h2>
+        <ul>
+          <li>Trace plots, R-hat, effective sample size, divergent transitions.</li>
+        </ul>
+        <div class="out">If converged: <b>check the models themselves</b></div>
+      </div>
+    </div>
+    <div class="connector"><div></div><div></div></div>
+
+    <div class="row">
+      <div class="stage-label">Check</div>
+      <div class="decision">
+        <h2>7 &nbsp;Can the model predict without depth?</h2>
+        <div class="fork">
+          <div><span class="tag">Model A, no depth</span>Little predictive power: r² 0.08–0.14 across the nine 100 dbar layers, best at 200–300 dbar.</div>
+          <div><span class="tag">Model B, with depth</span>Predictive power rises: r² about 0.49.</div>
+        </div>
+        <div class="out" style="border-top-color: var(--warn)">Posterior predictive check on both: histograms of simulated against real data, and p_B for tail statistics.</div>
+      </div>
+    </div>
+    <div class="connector"><div></div><div></div></div>
+
+    <div class="row">
+      <div class="stage-label">Compare</div>
+      <div class="card final">
+        <h2><span class="n">8</span>Log-normal against Student-t, both with depth</h2>
+        <ul>
+          <li>Which quantiles each model reproduces best.</li>
+          <li>How each handles outliers: coverage of the highest and lowest 1%.</li>
+          <li>p_B for tail statistics.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <footer>Course project, Bayesian Statistics HS2026, ETH Zürich. Results for steps 4–8 are being computed; numbers in step 7 come from earlier fits.</footer>
+</div>

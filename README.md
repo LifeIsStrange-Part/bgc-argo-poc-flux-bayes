@@ -3,17 +3,63 @@
 Log-normal models of particulate organic carbon (POC) flux at 100, 200, 500 and 900 m from BGC-Argo floats, with no
 profile effect. Part of a Bayesian statistics course project. The method follows Edwards et al. (2026, GRL).
 
-## Status (2026-11-04)
+## Final state (2026-12-14)
 
-| Part | Status |
+The course project is finished. Everything needed to inspect the results is in this repository; nothing has to be rerun.
+
+- **Start here:** `presentation/result_collection/result_collection.ipynb` walks through the talk (background, data, likelihoods, priors, fits, posterior results, model comparison) with every figure and number. `presentation/result_collection/fitted_models.py` loads the saved posterior draws and predicts ln F for new SST, Chl-a and pressure.
+- **Workflow notebooks:** `presentation/part-0` to `part-12`, one per step of the Bayesian workflow (build, simulate, fit, check, compare). All outputs are stored in the notebooks.
+- **Tables and Word summary:** `presentation/for_merlin/` (BIC, K-S, LOO, p_B, posterior tables, `results_for_merlin.docx`).
+
+### Main results, 651,590 bins of 100 dbar (100–1000 dbar), five likelihoods with depth
+
+| Likelihood | BIC difference to best | LOO elpd difference to best (SE) | K-S D | Held-out log density per bin (71 floats, 67,958 bins) |
+|---|---:|---:|---:|---:|
+| log-normal | 56,243 | −28,137 (410) | 0.038 | −0.759 |
+| Student-t | 24,049 | −12,030 (149) | 0.024 | −0.720 |
+| skew-normal | 13,428 | −6,725 (369) | 0.018 | −0.712 |
+| skew-t | 0 | 0 | 0.007 | not run |
+| two log-normals | 1,559 | −708 (101) | 0.014 | −0.693 |
+
+- All fits: 4 chains, 1000 + 1000 iterations, 0 divergent transitions, max R-hat ≤ 1.0092.
+- r² of ln F is 0.486 for every model with depth; the single-bin model without depth (200–300 dbar) has r² 0.143.
+- Sinking speeds 5 m/d (sPOC) and 74 m/d (lPOC); SST and Chl-a averaged over a 10-day window centred z/10 days before the profile.
+
+### Repository layout
+
+| Path | Content |
 |---|---|
-| Data cleaning (steps 0–2) | Done; can be reused |
-| One log-normal model per depth (step 3) | Done |
-| All depths in one model, comparison with Edwards et al. (step 4) | Done |
-| Test on floats the model has not seen | Not done |
-| Profile effect (the core of the proposal) | Not started |
+| `step0-2_data_cleaning.ipynb` … `step16c_*.ipynb`, `step*.csv` | Exploration steps 0–16 and their result tables |
+| `presentation/part-*.ipynb`, `presentation/common.py` | Final workflow notebooks and shared helpers |
+| `presentation/fits/` | Bin table (`bins_100dbar.parquet`), posterior draws (`draws_*.npz`), summaries, posterior predictive replicates (`merlin_*.npz`), held-out scores |
+| `presentation/figures/`, `presentation/for_merlin/` | Figures and tables of the final analysis |
+| `presentation/scripts_merlin/` | Scripts for posterior predictive replicates, LOO, BIC/K-S, held-out refits, the Word summary; `logs/` holds their run logs |
+| `presentation/slides_intro/`, `slides/` | Figure scripts and decks of the talk |
+| `presentation/result_collection/` | Self-contained summary notebook with its own figures and draws |
+| `model/*.stan` | Stan models (log-normal, Student-t, skew-normal, skew-t, two log-normals); compiled executables are not included |
+| `scripts/` | Data building: all-level data set, daily and windowed satellite covariates, inventories, lagged windows |
+| `source/` | Input tables (per-depth concentrations, deep BBP, profile tags, covariates, Edwards et al. and Cael et al. 2018 comparison data) |
+| `figures/`, `fits/` | Figures and posterior draws of steps 3–16 |
 
-Steps 3–4 are one way to fit the data, not a template. The next parts can use a different approach.
+### Large data files (GitHub release)
+
+Two files are larger than the GitHub file limit and are attached to the release
+[`v1.0`](https://github.com/LifeIsStrange-Part/bgc-argo-poc-flux-bayes/releases/tag/v1.0). Put them in the repository root.
+
+| File | Size | Content |
+|---|---:|---|
+| `source_data_alldepths.parquet` | 1.9 GB | Every measured level of every profile, nothing removed |
+| `cleaned_data_alldepths.parquet` | 1.6 GB | Levels passing the step 2 rules; input of `presentation/part-0_prepare_bins.ipynb` |
+
+Both are written by `scripts/build_alldepth_dataset.py` from the per-profile level files, which are not included. The later notebooks read `presentation/fits/bins_100dbar.parquet` (in the repository), so the release files are only needed to rebuild the bin table.
+
+### Rerunning
+
+Not needed to read the results. To rerun, install the packages below plus `arviz`, `pyarrow` and `python-docx`. The scripts in `presentation/scripts_merlin/` set the working directory with `os.chdir(os.path.expanduser("~/Project/bgc-argo-poc-flux-bayes"))`; change that line if the repository is elsewhere. Full NUTS fits on all bins take 15 min (log-normal) to about 4 h (two log-normals).
+
+## Phase 1 (steps 0–4, 2026-11-04)
+
+The sections below describe the first phase and are kept as written then.
 
 ## Data
 

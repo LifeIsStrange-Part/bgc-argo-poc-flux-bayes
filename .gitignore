@@ -3,3 +3,18 @@
 .ipynb_checkpoints/
 model/perdepth_lognormal_v3_1103
 model/*.hpp
+__pycache__/
+~$*
+# compiled Stan executables (rebuilt by cmdstanpy)
+model/*
+!model/*.stan
+# large data: attached to the GitHub release instead (see README)
+cleaned_data_alldepths.parquet
+source_data_alldepths.parquet
+# Google Slides API working files and meeting notes
+presentation/gslides_work/
+presentation/slides_intro/gslides/
+presentation/storyline_meeting_notes.docx
+# symlinks to local raw files
+source/local_run/env_data/
+source/local_run/inputs/

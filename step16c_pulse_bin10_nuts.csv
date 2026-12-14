@@ -1,0 +1,13 @@
+,value
+rows,5546530.0
+profiles,74699.0
+SD of ln F,0.813352949508153
+"r2, depth only",0.20198476516226482
+"r2, upper flux only",0.07069362341581811
+"r2, step 12 model (SST, Chl-a, depth)",0.2384593173982682
+"r2, + upper flux",0.291876895739788
+"share beyond depth, step 12 model",0.04570658634533453
+"share beyond depth, + upper flux",0.11264462964269273
+"within 30%, step 12 model",0.362119739729164
+"within 30%, + upper flux",0.40211032843958294
+"K-S with sigma, + upper flux",0.024994365846754636

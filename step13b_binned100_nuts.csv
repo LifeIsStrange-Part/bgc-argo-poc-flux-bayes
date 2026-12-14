@@ -1,0 +1,12 @@
+,value
+bins,651590.0
+profiles,75184.0
+SD of ln F,0.748632037219065
+"r2, depth only",0.43424719347208435
+"r2, SST + Chl-a only",0.0601115025144916
+"r2, full model",0.48611078278596864
+share of the rest explained beyond depth,0.09167181976909056
+"within 30%, depth only",0.42711214107030493
+"within 30%, full model",0.46123482558050305
+K-S with sigma,0.026367807977409098
+"K-S, sigma = 0",0.13263401832440647

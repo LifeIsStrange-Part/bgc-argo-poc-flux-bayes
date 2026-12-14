@@ -1,0 +1,12 @@
+,value
+levels,35726775.0
+profiles,75267.0
+SD of ln F,0.9440698410575467
+"r2, depth only",0.27246660886832924
+"r2, SST + Chl-a only",0.020430049285496656
+"r2, full model",0.2910360860698619
+share of the rest explained beyond depth,0.025523883065556863
+"within 30%, depth only",0.3126228437915261
+"within 30%, full model",0.31821218120023426
+K-S with sigma,0.026867832319038
+"K-S, sigma = 0",0.18234422222548774
