@@ -9,7 +9,7 @@ The course project is finished. Everything needed to inspect the results is in t
 
 - **Start here:** `presentation/result_collection/result_collection.ipynb` walks through the talk (background, data, likelihoods, priors, fits, posterior results, model comparison) with every figure and number. `presentation/result_collection/fitted_models.py` loads the saved posterior draws and predicts ln F for new SST, Chl-a and pressure.
 - **Workflow notebooks:** `presentation/part-0` to `part-12`, one per step of the Bayesian workflow (build, simulate, fit, check, compare). All outputs are stored in the notebooks.
-- **Tables and Word summary:** `presentation/for_merlin/` (BIC, K-S, LOO, p_B, posterior tables, `results_for_merlin.docx`).
+- **Tables:** posterior tables, convergence, percentiles per depth, p_B, WAIC/LOO, held-out scores, PIT, Bayes factors, BIC and K-S are in Part 8 of the same notebook; the CSV files are in `presentation/result_collection/tables/` (copies of `presentation/for_merlin/`).
 
 ### Main results, 651,590 bins of 100 dbar (100–1000 dbar), five likelihoods with depth
 
@@ -18,7 +18,7 @@ The course project is finished. Everything needed to inspect the results is in t
 | log-normal | 56,243 | −28,137 (410) | 0.038 | −0.759 |
 | Student-t | 24,049 | −12,030 (149) | 0.024 | −0.720 |
 | skew-normal | 13,428 | −6,725 (369) | 0.018 | −0.712 |
-| skew-t | 0 | 0 | 0.007 | not run |
+| skew-t | 0 | 0 | 0.007 | no result |
 | two log-normals | 1,559 | −708 (101) | 0.014 | −0.693 |
 
 - All fits: 4 chains, 1000 + 1000 iterations, 0 divergent transitions, max R-hat ≤ 1.0092.
@@ -33,9 +33,9 @@ The course project is finished. Everything needed to inspect the results is in t
 | `presentation/part-*.ipynb`, `presentation/common.py` | Final workflow notebooks and shared helpers |
 | `presentation/fits/` | Bin table (`bins_100dbar.parquet`), posterior draws (`draws_*.npz`), summaries, posterior predictive replicates (`merlin_*.npz`), held-out scores |
 | `presentation/figures/`, `presentation/for_merlin/` | Figures and tables of the final analysis |
-| `presentation/scripts_merlin/` | Scripts for posterior predictive replicates, LOO, BIC/K-S, held-out refits, the Word summary; `logs/` holds their run logs |
+| `presentation/scripts_merlin/` | Scripts for posterior predictive replicates, LOO, BIC/K-S, held-out refits; `logs/` holds their run logs |
 | `presentation/slides_intro/`, `slides/` | Figure scripts and decks of the talk |
-| `presentation/result_collection/` | Self-contained summary notebook with its own figures and draws |
+| `presentation/result_collection/` | Self-contained summary notebook with its own figures, tables and draws |
 | `model/*.stan` | Stan models (log-normal, Student-t, skew-normal, skew-t, two log-normals); compiled executables are not included |
 | `scripts/` | Data building: all-level data set, daily and windowed satellite covariates, inventories, lagged windows |
 | `source/` | Input tables (per-depth concentrations, deep BBP, profile tags, covariates, Edwards et al. and Cael et al. 2018 comparison data) |
