@@ -7,8 +7,8 @@ profile effect. Part of a Bayesian statistics course project. The method follows
 
 The course project is finished. Everything needed to inspect the results is in this repository; nothing has to be rerun.
 
-- **Start here:** `presentation/result_collection/result_collection.ipynb` follows the talk (background, data, likelihoods, priors, fits, posterior results, model comparison, tables). Each figure is shown with the code that made it (data preparation, Stan models, fit calls, plotting); fits and other long steps run only with `RUN_EXPENSIVE = True`, otherwise the saved draws are loaded. `presentation/result_collection/fitted_models.py` loads the saved posterior draws and predicts ln F for new SST, Chl-a and pressure.
-- **Workflow notebooks:** `presentation/part-0` to `part-12`, one per step of the Bayesian workflow (build, simulate, fit, check, compare). All outputs are stored in the notebooks.
+- **Start here:** [`presentation/result_collection/result_collection.ipynb`](presentation/result_collection/result_collection.ipynb) follows the talk (background, data, likelihoods, priors, fits, posterior results, model comparison, tables). Each figure is shown with the code that made it (data preparation, Stan models, fit calls, plotting); fits and other long steps run only with `RUN_EXPENSIVE = True`, otherwise the saved draws are loaded. `presentation/result_collection/fitted_models.py` loads the saved posterior draws and predicts ln F for new SST, Chl-a and pressure.
+- **Workflow notebooks:** [`presentation/parts/`](presentation/parts) (`part-0` to `part-12`), one per step of the Bayesian workflow (build, simulate, fit, check, compare). All outputs are stored in the notebooks.
 - **Tables:** posterior tables, convergence, percentiles per depth, p_B, WAIC/LOO, held-out scores, PIT, Bayes factors, BIC and K-S are in Part 8 of the same notebook; the CSV files are in `presentation/result_collection/tables/` (copies of `presentation/for_merlin/`).
 
 ### Main results, 651,590 bins of 100 dbar (100–1000 dbar), five likelihoods with depth
@@ -29,11 +29,12 @@ The course project is finished. Everything needed to inspect the results is in t
 
 | Path | Content |
 |---|---|
-| `step0-2_data_cleaning.ipynb` … `step16c_*.ipynb`, `step*.csv` | Exploration steps 0–16 and their result tables |
-| `presentation/part-*.ipynb`, `presentation/common.py` | Final workflow notebooks and shared helpers |
+| [`steps/`](steps) | Exploration steps 0–16 (`step0-2_data_cleaning.ipynb` … `step16c_*.ipynb`) and their result tables (`step*.csv`) |
+| [`presentation/parts/`](presentation/parts), [`presentation/common.py`](presentation/common.py) | Final workflow notebooks (Parts 0–12) and shared helpers |
 | `presentation/fits/` | Bin table (`bins_100dbar.parquet`), posterior draws (`draws_*.npz`), summaries, posterior predictive replicates (`merlin_*.npz`), held-out scores |
 | `presentation/figures/`, `presentation/for_merlin/` | Figures and tables of the final analysis |
-| `presentation/scripts_merlin/` | Scripts for posterior predictive replicates, LOO, BIC/K-S, held-out refits; `logs/` holds their run logs |
+| [`presentation/scripts_merlin/`](presentation/scripts_merlin) | Scripts for posterior predictive replicates, LOO, BIC/K-S, held-out refits; `logs/` holds their run logs |
+| [`presentation/scripts_figures/`](presentation/scripts_figures) | Scripts for the warm-up demonstration runs, warm-up and trace figures, and predicted against observed |
 | `presentation/slides_intro/`, `slides/` | Figure scripts and decks of the talk |
 | `presentation/result_collection/` | Self-contained summary notebook with its own figures, tables and draws |
 | `model/*.stan` | Stan models (log-normal, Student-t, skew-normal, skew-t, two log-normals); compiled executables are not included |
@@ -55,7 +56,7 @@ Both are written by `scripts/build_alldepth_dataset.py` from the per-profile lev
 
 ### Rerunning
 
-Not needed to read the results. To rerun, install the packages below plus `arviz`, `pyarrow` and `python-docx`. The scripts in `presentation/scripts_merlin/` set the working directory with `os.chdir(os.path.expanduser("~/Project/bgc-argo-poc-flux-bayes"))`; change that line if the repository is elsewhere. Full NUTS fits on all bins take 15 min (log-normal) to about 4 h (two log-normals).
+Not needed to read the results. To rerun, install the packages below plus `arviz`, `pyarrow` and `python-docx`. Notebooks and scripts find the repository root themselves, so they can be run from their own folder wherever the repository is. Full NUTS fits on all bins take 15 min (log-normal) to about 4 h (two log-normals).
 
 ## Phase 1 (steps 0–4, 2026-11-04)
 
@@ -148,7 +149,7 @@ Differences from Edwards et al.: ln σ instead of σ is linear in the predictors
 - The results for σ and the upper tail change with the sinking speeds. With 5 and 74 m/d, median σ is 0.53–0.68 and K-S at 500 and 900 m falls to about 0.035, while the P99 ratio drops to 0.62–0.72. This run is not in this repository.
 - Same-day Chl-a is missing mostly at |lat| > 50°, so high latitudes are under-sampled.
 - Each profile appears up to four times in step 4.
-- The density scatter in `step4_pooled_fit.ipynb` has a colour scale that saturates at 800, while the largest count is 10,202.
+- The density scatter in `steps/step4_pooled_fit.ipynb` has a colour scale that saturates at 800, while the largest count is 10,202.
 
 ## Open tasks
 
@@ -162,9 +163,9 @@ Differences from Edwards et al.: ln σ instead of σ is linear in the predictors
 
 | File | Content |
 |---|---|
-| `step0-2_data_cleaning.ipynb` | Source data, raw distributions, data cleaning |
-| `step3_fit_model.ipynb` | One model per depth |
-| `step4_pooled_fit.ipynb` | All depths in one model, comparison with Edwards et al. |
+| `steps/step0-2_data_cleaning.ipynb` | Source data, raw distributions, data cleaning |
+| `steps/step3_fit_model.ipynb` | One model per depth |
+| `steps/step4_pooled_fit.ipynb` | All depths in one model, comparison with Edwards et al. |
 | `source_data_perdepth.xlsx` | Per-depth values and profile information (README sheet explains the columns) |
 | `cleaned_data.csv` | The rows used in the fits |
 | `source/` | Input tables for step 0: per-depth concentrations, deep BBP, profile tags, SST and Chl-a |
@@ -173,7 +174,7 @@ Differences from Edwards et al.: ln σ instead of σ is linear in the predictors
 
 ## Running the notebooks
 
-Run them from the repository folder, in order. Steps 3 and 4 need CmdStan, and they refit the models, so they take several minutes per fit.
+They change to the repository root themselves; run them in order. Steps 3 and 4 need CmdStan, and they refit the models, so they take several minutes per fit.
 
 ```
 pip install numpy pandas scipy matplotlib seaborn cmcrameri openpyxl xlsxwriter cmdstanpy ipykernel

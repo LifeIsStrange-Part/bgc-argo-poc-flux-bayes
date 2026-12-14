@@ -1,7 +1,8 @@
 """Word document for Merlin: posterior tables, corner plots, posterior predictive checks, percentiles, p_B, WAIC/LOO, held-out, PIT, Bayes factors, BIC and K-S."""
 import os
+from pathlib import Path
 
-os.chdir(os.path.expanduser("~/Project/bgc-argo-poc-flux-bayes/presentation"))
+os.chdir(Path(__file__).resolve().parents[1])   # presentation/
 import numpy as np
 import pandas as pd
 from docx import Document

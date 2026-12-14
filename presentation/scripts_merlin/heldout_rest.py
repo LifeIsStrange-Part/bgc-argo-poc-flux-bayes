@@ -5,11 +5,12 @@ starting values as the full fit (Parts 5e, 5f, 5d); score = log of the posterior
 Usage: python3 heldout_rest.py <model name>
 """
 import os
+from pathlib import Path
 import sys
 import time
 import warnings
 
-os.chdir(os.path.expanduser("~/Project/bgc-argo-poc-flux-bayes"))
+os.chdir(Path(__file__).resolve().parents[2])   # repository root
 sys.path.insert(0, "presentation")
 warnings.filterwarnings("ignore")
 

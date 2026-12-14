@@ -10,11 +10,12 @@ Saves to presentation/fits/merlin_<key>.npz:
 Usage: python3 ppc_all_draws.py <model name>
 """
 import os
+from pathlib import Path
 import sys
 import time
 import warnings
 
-os.chdir(os.path.expanduser("~/Project/bgc-argo-poc-flux-bayes"))
+os.chdir(Path(__file__).resolve().parents[2])   # repository root
 sys.path.insert(0, "presentation")
 warnings.filterwarnings("ignore")
 

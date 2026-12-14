@@ -1,8 +1,9 @@
 """Posterior mean +- SD of every parameter (5 models with depth) and the corner plot of the two log-normals."""
 import os
+from pathlib import Path
 import sys
 
-os.chdir(os.path.expanduser("~/Project/bgc-argo-poc-flux-bayes"))
+os.chdir(Path(__file__).resolve().parents[2])   # repository root
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd

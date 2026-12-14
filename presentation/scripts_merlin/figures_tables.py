@@ -1,9 +1,10 @@
 """Figures and tables from the posterior predictive replicates (ppc_all_draws.py), and LOO / WAIC tables."""
 import os
+from pathlib import Path
 import sys
 import warnings
 
-os.chdir(os.path.expanduser("~/Project/bgc-argo-poc-flux-bayes"))
+os.chdir(Path(__file__).resolve().parents[2])   # repository root
 sys.path.insert(0, "presentation")
 warnings.filterwarnings("ignore")
 import matplotlib.pyplot as plt

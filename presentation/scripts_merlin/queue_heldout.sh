@@ -1,6 +1,6 @@
 #!/bin/zsh
 # wait for the PPC runs, then fit the three held-out models in parallel (4 chains each)
-cd ~/Project/bgc-argo-poc-flux-bayes
+cd "$(dirname "$0")/../.."
 while pgrep -f ppc_all_draws.py > /dev/null; do sleep 60; done
 for m in "skew-normal" "skew-t" "two log-normals"; do
   f=${m// /_}

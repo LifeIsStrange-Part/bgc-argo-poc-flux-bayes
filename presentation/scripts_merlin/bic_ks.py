@@ -4,10 +4,11 @@ BIC = k ln n - 2 ln L, with ln L the log-likelihood at the posterior mean (n = 6
 K-S: PIT u_i = F(y_i | x_i) of each bin under its own predictive distribution; D = max |empirical CDF of u - uniform CDF|.
 """
 import os
+from pathlib import Path
 import sys
 import warnings
 
-os.chdir(os.path.expanduser("~/Project/bgc-argo-poc-flux-bayes"))
+os.chdir(Path(__file__).resolve().parents[2])   # repository root
 sys.path.insert(0, "presentation")
 warnings.filterwarnings("ignore")
 import numpy as np
