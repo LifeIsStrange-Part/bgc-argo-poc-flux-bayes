@@ -7,7 +7,7 @@ profile effect. Part of a Bayesian statistics course project. The method follows
 
 The course project is finished. Everything needed to inspect the results is in this repository; nothing has to be rerun.
 
-- **Start here:** `presentation/result_collection/result_collection.ipynb` walks through the talk (background, data, likelihoods, priors, fits, posterior results, model comparison) with every figure and number. `presentation/result_collection/fitted_models.py` loads the saved posterior draws and predicts ln F for new SST, Chl-a and pressure.
+- **Start here:** `presentation/result_collection/result_collection.ipynb` follows the talk (background, data, likelihoods, priors, fits, posterior results, model comparison, tables). Each figure is shown with the code that made it (data preparation, Stan models, fit calls, plotting); fits and other long steps run only with `RUN_EXPENSIVE = True`, otherwise the saved draws are loaded. `presentation/result_collection/fitted_models.py` loads the saved posterior draws and predicts ln F for new SST, Chl-a and pressure.
 - **Workflow notebooks:** `presentation/part-0` to `part-12`, one per step of the Bayesian workflow (build, simulate, fit, check, compare). All outputs are stored in the notebooks.
 - **Tables:** posterior tables, convergence, percentiles per depth, p_B, WAIC/LOO, held-out scores, PIT, Bayes factors, BIC and K-S are in Part 8 of the same notebook; the CSV files are in `presentation/result_collection/tables/` (copies of `presentation/for_merlin/`).
 
