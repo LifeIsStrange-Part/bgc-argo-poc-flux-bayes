@@ -45,7 +45,7 @@ The course project is finished. Everything needed to inspect the results is in t
 ### Large data files (GitHub release)
 
 Two files are larger than the GitHub file limit and are attached to the release
-[`v1.0`](https://github.com/LifeIsStrange-Part/bgc-argo-poc-flux-bayes/releases/tag/v1.0). Put them in the repository root.
+[`v1.0`](https://github.com/LifeIsStrange-Part/bgc-argo-poc-flux-bayes/releases/tag/v1.0). `python scripts/download_release_data.py` puts them in the repository root and checks their SHA-256.
 
 | File | Size | Content |
 |---|---:|---|
@@ -54,9 +54,28 @@ Two files are larger than the GitHub file limit and are attached to the release
 
 Both are written by `scripts/build_alldepth_dataset.py` from the per-profile level files, which are not included. The later notebooks read `presentation/fits/bins_100dbar.parquet` (in the repository), so the release files are only needed to rebuild the bin table.
 
-### Rerunning
+### Reproducing after a fork or clone
 
-Not needed to read the results. To rerun, install the packages below plus `arviz`, `pyarrow` and `python-docx`. Notebooks and scripts find the repository root themselves, so they can be run from their own folder wherever the repository is. Full NUTS fits on all bins take 15 min (log-normal) to about 4 h (two log-normals).
+```
+git clone https://github.com/<you>/bgc-argo-poc-flux-bayes.git
+cd bgc-argo-poc-flux-bayes
+python3.10 -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+python -m cmdstanpy.install_cmdstan --version 2.40.0      # Stan compiler; jf_skew_t needs CmdStan >= 2.35
+python scripts/download_release_data.py                   # optional, 3.6 GB; see below
+```
+
+Notebooks and scripts change to the repository root themselves, so they run from their own folder wherever the repository is. What each check needs:
+
+| To check | Run | Needs | Time |
+|---|---|---|---|
+| Every figure and table from the saved posterior draws | `presentation/result_collection/result_collection.ipynb` with `RUN_EXPENSIVE = False` | repository only, except the slide 7 figure (needs `cleaned_data_alldepths.parquet`) | estimated 30 min (not timed) |
+| The bin table used by every fit | `presentation/parts/part-0_prepare_bins.ipynb` | `cleaned_data_alldepths.parquet` | about 10 min |
+| A fit itself | `presentation/parts/part-5a` … `part-5f`, or `RUN_EXPENSIVE = True` in the result notebook | repository only | 1 min (5a) to 6 h (two log-normals) |
+| Exploration steps 0–11, 14, 15 | `steps/step*.ipynb` | repository only | minutes each |
+| Exploration steps 12, 13, 16 | `steps/step12…`, `step13…`, `step16…` | `cleaned_data_alldepths.parquet` | minutes to an hour each |
+
+Not reproducible from this repository alone: `scripts/build_alldepth_dataset.py` and `scripts/extract_inventory.py` start from one CSV per BGC-Argo profile (the output of the BBP pipeline, not included), and `scripts/covariates_*.py` read OISST files and the CMEMS GlobColour product (free accounts; their outputs are in `source/covariates/`).
 
 ## Phase 1 (steps 0–4, 2026-11-04)
 
