@@ -7,9 +7,9 @@ profile effect. Part of a Bayesian statistics course project. The method follows
 
 The course project is finished. Everything needed to inspect the results is in this repository; nothing has to be rerun.
 
-- **Start here:** [`presentation/result_collection/result_collection.ipynb`](presentation/result_collection/result_collection.ipynb) follows the talk (background, data, likelihoods, priors, fits, posterior results, model comparison, tables). Each figure is shown with the code that made it (data preparation, Stan models, fit calls, plotting); fits and other long steps run only with `RUN_EXPENSIVE = True`, otherwise the saved draws are loaded. `presentation/result_collection/fitted_models.py` loads the saved posterior draws and predicts ln F for new SST, Chl-a and pressure.
+- **Start here:** [`results/result_collection.ipynb`](results/result_collection.ipynb) follows the talk (background, data, likelihoods, priors, fits, posterior results, model comparison, tables). Each figure is shown with the code that made it (data preparation, Stan models, fit calls, plotting); fits and other long steps run only with `RUN_EXPENSIVE = True`, otherwise the saved draws are loaded. `results/fitted_models.py` loads the saved posterior draws and predicts ln F for new SST, Chl-a and pressure.
 - **Workflow notebooks:** [`presentation/parts/`](presentation/parts) (`part-0` to `part-12`), one per step of the Bayesian workflow (build, simulate, fit, check, compare). All outputs are stored in the notebooks.
-- **Tables:** posterior tables, convergence, percentiles per depth, p_B, WAIC/LOO, held-out scores, PIT, Bayes factors, BIC and K-S are in Part 8 of the same notebook; the CSV files are in `presentation/result_collection/tables/` (copies of `presentation/for_merlin/`).
+- **Tables:** posterior tables, convergence, percentiles per depth, p_B, WAIC/LOO, held-out scores, PIT, Bayes factors, BIC and K-S are in Part 8 of the same notebook; the CSV files are in `results/tables/` (copies of `presentation/for_merlin/`).
 
 ### Main results, 651,590 bins of 100 dbar (100–1000 dbar), five likelihoods with depth
 
@@ -36,7 +36,7 @@ The course project is finished. Everything needed to inspect the results is in t
 | [`presentation/scripts_merlin/`](presentation/scripts_merlin) | Scripts for posterior predictive replicates, LOO, BIC/K-S, held-out refits; `logs/` holds their run logs |
 | [`presentation/scripts_figures/`](presentation/scripts_figures) | Scripts for the warm-up demonstration runs, warm-up and trace figures, and predicted against observed |
 | `presentation/slides_intro/`, `slides/` | Figure scripts and decks of the talk |
-| `presentation/result_collection/` | Self-contained summary notebook with its own figures, tables and draws |
+| [`results/`](results) | Summary notebook: every figure with the code that made it, plus its figures, tables and posterior draws |
 | `model/*.stan` | Stan models (log-normal, Student-t, skew-normal, skew-t, two log-normals); compiled executables are not included |
 | `scripts/` | Data building: all-level data set, daily and windowed satellite covariates, inventories, lagged windows |
 | `source/` | Input tables (per-depth concentrations, deep BBP, profile tags, covariates, Edwards et al. and Cael et al. 2018 comparison data) |
@@ -69,7 +69,7 @@ Notebooks and scripts change to the repository root themselves, so they run from
 
 | To check | Run | Needs | Time |
 |---|---|---|---|
-| Every figure and table from the saved posterior draws | `presentation/result_collection/result_collection.ipynb` with `RUN_EXPENSIVE = False` | repository only, except the slide 7 figure (needs `cleaned_data_alldepths.parquet`) | estimated 30 min (not timed) |
+| Every figure and table from the saved posterior draws | `results/result_collection.ipynb` with `RUN_EXPENSIVE = False` | repository only, except the slide 7 figure (needs `cleaned_data_alldepths.parquet`) | estimated 30 min (not timed) |
 | The bin table used by every fit | `presentation/parts/part-0_prepare_bins.ipynb` | `cleaned_data_alldepths.parquet` | about 10 min |
 | A fit itself | `presentation/parts/part-5a` … `part-5f`, or `RUN_EXPENSIVE = True` in the result notebook | repository only | 1 min (5a) to 6 h (two log-normals) |
 | Exploration steps 0–11, 14, 15 | `steps/step*.ipynb` | repository only | minutes each |
